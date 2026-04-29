@@ -1,0 +1,416 @@
+/* 全局样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 基础样式 */
+body {
+    font-family: "Clear Sans", "Helvetica Neue", Arial, sans-serif;
+    background-color: #faf8ef;
+    color: #776e65;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    user-select: none;
+}
+
+/* 游戏容器 */
+.game-container {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* 游戏头部 */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+/* 游戏标题 */
+.game-header h1 {
+    font-size: 80px;
+    font-weight: bold;
+    color: #776e65;
+    margin: 0;
+}
+
+/* 分数容器 */
+.score-container {
+    display: flex;
+    gap: 10px;
+}
+
+/* 分数盒子 */
+.score-box {
+    background-color: #bbada0;
+    border-radius: 5px;
+    padding: 10px 20px;
+    text-align: center;
+    min-width: 80px;
+}
+
+/* 分数标签 */
+.score-label {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #eee4da;
+    font-weight: bold;
+}
+
+/* 分数值 */
+.score-value {
+    font-size: 25px;
+    font-weight: bold;
+    color: white;
+}
+
+/* 重新开始按钮 */
+#restart-button {
+    background-color: #8f7a66;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#restart-button:hover {
+    background-color: #9f8b77;
+}
+
+/* 游戏说明 */
+.game-instructions {
+    font-size: 18px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+/* 网格容器 */
+.grid-container {
+    position: relative;
+    width: 100%;
+    padding-top: 100%; /* 保持1:1的宽高比 */
+    background-color: #bbada0;
+    border-radius: 10px;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+/* 网格背景 */
+.grid-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 15px;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+/* 网格单元格 */
+.grid-cell {
+    background-color: #cdc1b4;
+    border-radius: 5px;
+}
+
+/* 方块容器 */
+.tile-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+/* 方块基础样式 */
+.tile {
+    position: absolute;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: #776e65;
+    z-index: 10;
+    transition: left 0.15s ease-in-out, top 0.15s ease-in-out, transform 0.15s ease-in-out;
+    will-change: left, top, transform;
+}
+
+/* 方块数值样式 */
+.tile-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+}
+
+/* 方块合并动画 */
+.tile-merged {
+    z-index: 20;
+    animation: tile-merged 0.2s ease-in-out;
+}
+
+@keyframes tile-merged {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* 方块出现动画 */
+.tile-new {
+    animation: tile-new 0.3s ease-in-out;
+}
+
+@keyframes tile-new {
+    0% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 不同数值方块的颜色样式 */
+.tile-2 .tile-inner {
+    background-color: #eee4da;
+    color: #776e65;
+}
+
+.tile-4 .tile-inner {
+    background-color: #ede0c8;
+    color: #776e65;
+}
+
+.tile-8 .tile-inner {
+    background-color: #f2b179;
+    color: #f9f6f2;
+}
+
+.tile-16 .tile-inner {
+    background-color: #f59563;
+    color: #f9f6f2;
+}
+
+.tile-32 .tile-inner {
+    background-color: #f67c5f;
+    color: #f9f6f2;
+}
+
+.tile-64 .tile-inner {
+    background-color: #f65e3b;
+    color: #f9f6f2;
+}
+
+.tile-128 .tile-inner {
+    background-color: #edcf72;
+    color: #776e65;
+    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.2381);
+}
+
+.tile-256 .tile-inner {
+    background-color: #edcc61;
+    color: #776e65;
+    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.31746);
+}
+
+.tile-512 .tile-inner {
+    background-color: #edc850;
+    color: #776e65;
+    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.39683);
+}
+
+.tile-1024 .tile-inner {
+    background-color: #edc53f;
+    color: #776e65;
+    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.47619);
+}
+
+.tile-2048 .tile-inner {
+    background-color: #edc22e;
+    color: #776e65;
+    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.55556);
+}
+
+/* 超过2048的方块样式 */
+.tile-4096 .tile-inner {
+    background-color: #3c3a32;
+    color: #f9f6f2;
+    box-shadow: 0 0 30px 10px rgba(60, 58, 50, 0.55556);
+}
+
+.tile-8192 .tile-inner {
+    background-color: #3c3a32;
+    color: #f9f6f2;
+    box-shadow: 0 0 30px 10px rgba(60, 58, 50, 0.63492);
+}
+
+.tile-super .tile-inner {
+    background-color: #3c3a32;
+    color: #f9f6f2;
+}
+
+/* 游戏消息层 */
+.game-message {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(238, 228, 218, 0.73);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    border-radius: 10px;
+}
+
+.game-message.show {
+    display: flex;
+}
+
+/* 消息内容 */
+.message-content {
+    text-align: center;
+    padding: 20px;
+}
+
+/* 消息标题 */
+.message-title {
+    font-size: 60px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* 消息文本 */
+.message-text {
+    font-size: 24px;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+/* 消息按钮 */
+.message-button {
+    background-color: #8f7a66;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 15px 30px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.message-button:hover {
+    background-color: #9f8b77;
+}
+
+/* 获胜消息样式 */
+.game-message.win .message-title {
+    color: #f9f6f2;
+}
+
+/* 响应式设计 */
+@media screen and (max-width: 520px) {
+    body {
+        padding: 10px;
+    }
+    
+    .game-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+    
+    .game-header h1 {
+        font-size: 60px;
+        text-align: center;
+    }
+    
+    .score-container {
+        justify-content: center;
+    }
+    
+    #restart-button {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .game-instructions {
+        font-size: 16px;
+        text-align: center;
+    }
+    
+    .grid-container {
+        padding: 10px;
+    }
+    
+    .grid-background {
+        gap: 10px;
+        padding: 10px;
+    }
+    
+    .tile-container {
+        padding: 10px;
+    }
+    
+    /* 方块尺寸和位置完全由JavaScript控制 */
+    
+    .message-title {
+        font-size: 40px;
+    }
+    
+    .message-text {
+        font-size: 18px;
+    }
+    
+    .message-button {
+        font-size: 18px;
+        padding: 12px 24px;
+    }
+}
+
+@media screen and (max-width: 360px) {
+    /* 方块字体大小完全由JavaScript控制 */
+    
+    .score-box {
+        padding: 8px 15px;
+    }
+    
+    .score-value {
+        font-size: 20px;
+    }
+    
+    .game-header h1 {
+        font-size: 50px;
+    }
+}
