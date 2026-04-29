@@ -180,36 +180,37 @@ class Game2048 {
      * @param {number} col 列
      */
     setTilePosition(element, row, col) {
-        // 获取容器的实际尺寸
+        // 获取容器尺寸，判断是大屏幕还是小屏幕
         const containerWidth = this.tileContainer.offsetWidth;
-        const containerHeight = this.tileContainer.offsetHeight;
-        
-        // 根据容器尺寸动态计算间距（与CSS响应式设计保持一致）
-        // 大屏幕：padding 15px, gap 15px
-        // 小屏幕：padding 10px, gap 10px
         const isLargeScreen = containerWidth > 400;
+        
+        // 根据屏幕尺寸选择参数
+        // 大屏幕：padding 15px, 偏移计算 11.25px
+        // 小屏幕：padding 10px, 偏移计算 7.5px
         const padding = isLargeScreen ? 15 : 10;
-        const gap = isLargeScreen ? 15 : 10;
+        const offsetMultiplier = isLargeScreen ? 11.25 : 7.5;
         
-        // 计算方块大小（与CSS中的calc逻辑一致）
-        // 大屏幕：calc((100% - 45px) / 4)  = 3个gap = 45px
-        // 小屏幕：calc((100% - 30px) / 4)  = 3个gap = 30px
-        const totalGap = gap * 3; // 4个方块有3个间距
-        const tileWidth = (containerWidth - padding * 2 - totalGap) / 4;
-        const tileHeight = (containerHeight - padding * 2 - totalGap) / 4;
+        // 使用与CSS完全相同的百分比定位方式
+        // 大屏幕公式：calc(25% * n + 15px - 11.25px * n)
+        // 小屏幕公式：calc(25% * n + 10px - 7.5px * n)
+        // 其中 n = row 或 col
         
-        // 计算位置（考虑padding和gap）
-        const left = padding + col * (tileWidth + gap);
-        const top = padding + row * (tileHeight + gap);
+        // 计算位置偏移
+        const offsetX = padding - offsetMultiplier * col;
+        const offsetY = padding - offsetMultiplier * row;
         
-        // 设置位置和尺寸
-        element.style.left = `${left}px`;
-        element.style.top = `${top}px`;
-        element.style.width = `${tileWidth}px`;
-        element.style.height = `${tileHeight}px`;
+        // 设置位置
+        element.style.left = `calc(25% * ${col} + ${offsetX}px)`;
+        element.style.top = `calc(25% * ${row} + ${offsetY}px)`;
         
-        // 根据方块大小调整字体大小
-        const fontSize = tileWidth * 0.55; // 字体大小为方块宽度的55%
+        // 动态调整字体大小（基于容器尺寸）
+        // 大屏幕：padding*2=30, gap*3=45
+        // 小屏幕：padding*2=20, gap*3=30
+        const totalPadding = isLargeScreen ? 30 : 20;
+        const totalGap = isLargeScreen ? 45 : 30;
+        const tileWidth = (containerWidth - totalPadding - totalGap) / 4;
+        const maxFontSize = isLargeScreen ? 55 : 35;
+        const fontSize = Math.min(tileWidth * 0.55, maxFontSize);
         element.style.fontSize = `${fontSize}px`;
     }
     
