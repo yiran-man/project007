@@ -180,35 +180,37 @@ class Game2048 {
      * @param {number} col 列
      */
     setTilePosition(element, row, col) {
-        // 获取容器尺寸，判断是大屏幕还是小屏幕
+        // 获取容器的实际尺寸
         const containerWidth = this.tileContainer.offsetWidth;
+        const containerHeight = this.tileContainer.offsetHeight;
+        
+        // 根据CSS的响应式设计选择参数
+        // 大屏幕：padding 15px, gap 15px
+        // 小屏幕：padding 10px, gap 10px
         const isLargeScreen = containerWidth > 400;
-        
-        // 根据屏幕尺寸选择参数
-        // 大屏幕：padding 15px, 偏移计算 11.25px
-        // 小屏幕：padding 10px, 偏移计算 7.5px
         const padding = isLargeScreen ? 15 : 10;
-        const offsetMultiplier = isLargeScreen ? 11.25 : 7.5;
+        const gap = isLargeScreen ? 15 : 10;
         
-        // 使用与CSS完全相同的百分比定位方式
-        // 大屏幕公式：calc(25% * n + 15px - 11.25px * n)
-        // 小屏幕公式：calc(25% * n + 10px - 7.5px * n)
-        // 其中 n = row 或 col
-        
-        // 计算位置偏移
-        const offsetX = padding - offsetMultiplier * col;
-        const offsetY = padding - offsetMultiplier * row;
-        
-        // 设置位置
-        element.style.left = `calc(25% * ${col} + ${offsetX}px)`;
-        element.style.top = `calc(25% * ${row} + ${offsetY}px)`;
-        
-        // 动态调整字体大小（基于容器尺寸）
-        // 大屏幕：padding*2=30, gap*3=45
-        // 小屏幕：padding*2=20, gap*3=30
-        const totalPadding = isLargeScreen ? 30 : 20;
-        const totalGap = isLargeScreen ? 45 : 30;
+        // 计算方块大小（与CSS Grid逻辑完全一致）
+        // 公式：(容器宽度 - padding*2 - gap*3) / 4
+        // 因为4个方块之间有3个间距
+        const totalPadding = padding * 2;
+        const totalGap = gap * 3;
         const tileWidth = (containerWidth - totalPadding - totalGap) / 4;
+        const tileHeight = (containerHeight - totalPadding - totalGap) / 4;
+        
+        // 计算位置
+        // 公式：padding + col/row * (tileSize + gap)
+        const left = padding + col * (tileWidth + gap);
+        const top = padding + row * (tileHeight + gap);
+        
+        // 设置位置和尺寸
+        element.style.left = `${left}px`;
+        element.style.top = `${top}px`;
+        element.style.width = `${tileWidth}px`;
+        element.style.height = `${tileHeight}px`;
+        
+        // 动态调整字体大小
         const maxFontSize = isLargeScreen ? 55 : 35;
         const fontSize = Math.min(tileWidth * 0.55, maxFontSize);
         element.style.fontSize = `${fontSize}px`;
@@ -294,7 +296,14 @@ class Game2048 {
                 
                 if (tile.row !== newRow || tile.col !== newCol) {
                     moved = true;
-                    // 移动方块元素
+                }
+                
+                // 检查是否是合并后的方块
+                if (tile.mergedFrom) {
+                    // 处理合并动画
+                    this.handleMergeAnimation(tile, tile.mergedFrom[0], tile.mergedFrom[1], newRow, newCol);
+                } else {
+                    // 普通方块，直接移动
                     this.moveTileElement(tile, newRow, newCol);
                 }
                 
@@ -340,7 +349,14 @@ class Game2048 {
                 
                 if (tile.row !== newRow || tile.col !== newCol) {
                     moved = true;
-                    // 移动方块元素
+                }
+                
+                // 检查是否是合并后的方块
+                if (tile.mergedFrom) {
+                    // 处理合并动画
+                    this.handleMergeAnimation(tile, tile.mergedFrom[0], tile.mergedFrom[1], newRow, newCol);
+                } else {
+                    // 普通方块，直接移动
                     this.moveTileElement(tile, newRow, newCol);
                 }
                 
@@ -386,7 +402,14 @@ class Game2048 {
                 
                 if (tile.row !== newRow || tile.col !== newCol) {
                     moved = true;
-                    // 移动方块元素
+                }
+                
+                // 检查是否是合并后的方块
+                if (tile.mergedFrom) {
+                    // 处理合并动画
+                    this.handleMergeAnimation(tile, tile.mergedFrom[0], tile.mergedFrom[1], newRow, newCol);
+                } else {
+                    // 普通方块，直接移动
                     this.moveTileElement(tile, newRow, newCol);
                 }
                 
@@ -432,7 +455,14 @@ class Game2048 {
                 
                 if (tile.row !== newRow || tile.col !== newCol) {
                     moved = true;
-                    // 移动方块元素
+                }
+                
+                // 检查是否是合并后的方块
+                if (tile.mergedFrom) {
+                    // 处理合并动画
+                    this.handleMergeAnimation(tile, tile.mergedFrom[0], tile.mergedFrom[1], newRow, newCol);
+                } else {
+                    // 普通方块，直接移动
                     this.moveTileElement(tile, newRow, newCol);
                 }
                 
@@ -458,13 +488,19 @@ class Game2048 {
             
             // 检查是否可以与下一个方块合并
             if (i < tiles.length - 1 && currentTile.value === tiles[i + 1].value) {
+                // 保存对两个旧方块的引用（在i++之前）
+                const tile1 = currentTile;
+                const tile2 = tiles[i + 1];
+                
                 // 合并两个方块
                 const mergedValue = currentTile.value * 2;
+                
+                // 创建合并后的方块，立即渲染（但先隐藏）
                 const mergedTile = {
                     value: mergedValue,
-                    row: currentTile.row,
-                    col: currentTile.col,
-                    mergedFrom: [currentTile, tiles[i + 1]],
+                    row: tile1.row,  // 临时位置，会在移动后更新
+                    col: tile1.col,
+                    mergedFrom: [tile1, tile2],
                     isNew: false
                 };
                 
@@ -478,19 +514,9 @@ class Game2048 {
                 // 跳过下一个方块，因为已经合并了
                 i++;
                 
-                // 移除旧的方块元素并创建新的合并方块
-                setTimeout(() => {
-                    // 移除旧元素
-                    if (currentTile.element) {
-                        currentTile.element.remove();
-                    }
-                    if (tiles[i] && tiles[i].element) {
-                        tiles[i].element.remove();
-                    }
-                    
-                    // 创建新的合并方块
-                    this.renderTile(mergedTile, true);
-                }, 150); // 等待移动动画完成
+                // 先移动旧方块到目标位置，然后在动画结束后处理合并
+                // 注意：我们需要在移动逻辑完成后再处理DOM更新
+                // 这里只准备数据，实际的合并动画会在移动后由调用方处理
             } else {
                 // 不能合并，直接添加
                 mergedTiles.push(currentTile);
@@ -510,6 +536,38 @@ class Game2048 {
         if (tile.element) {
             this.setTilePosition(tile.element, newRow, newCol);
         }
+    }
+    
+    /**
+     * 处理合并动画
+     * @param {Object} mergedTile 合并后的方块
+     * @param {Object} tile1 第一个方块
+     * @param {Object} tile2 第二个方块
+     * @param {number} newRow 新行
+     * @param {number} newCol 新列
+     */
+    handleMergeAnimation(mergedTile, tile1, tile2, newRow, newCol) {
+        // 先移动两个旧方块到目标位置
+        if (tile1.element) {
+            this.setTilePosition(tile1.element, newRow, newCol);
+        }
+        if (tile2.element) {
+            this.setTilePosition(tile2.element, newRow, newCol);
+        }
+        
+        // 等待移动动画完成后，移除旧方块并创建新方块
+        setTimeout(() => {
+            // 移除旧元素
+            if (tile1.element) {
+                tile1.element.remove();
+            }
+            if (tile2.element) {
+                tile2.element.remove();
+            }
+            
+            // 创建新的合并方块
+            this.renderTile(mergedTile, true);
+        }, 150);
     }
     
     /**
