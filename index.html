@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2048 游戏</title>
+    <!-- 引入CSS样式文件 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 游戏容器 -->
+    <div class="game-container">
+        <!-- 游戏标题和控制区 -->
+        <header class="game-header">
+            <h1>2048</h1>
+            <div class="score-container">
+                <!-- 当前分数 -->
+                <div class="score-box">
+                    <div class="score-label">分数</div>
+                    <div class="score-value" id="current-score">0</div>
+                </div>
+                <!-- 最高分 -->
+                <div class="score-box">
+                    <div class="score-label">最高分</div>
+                    <div class="score-value" id="best-score">0</div>
+                </div>
+            </div>
+            <!-- 重新开始按钮 -->
+            <button id="restart-button">重新开始</button>
+        </header>
+        
+        <!-- 游戏说明 -->
+        <p class="game-instructions">使用方向键移动方块，相同数字相遇合并，目标是得到2048！</p>
+        
+        <!-- 游戏网格容器 -->
+        <div class="grid-container" id="grid-container">
+            <!-- 网格背景 -->
+            <div class="grid-background">
+                <!-- 生成16个背景格子 -->
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+                <div class="grid-cell"></div>
+            </div>
+            <!-- 游戏方块容器 -->
+            <div class="tile-container" id="tile-container">
+                <!-- 方块将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 游戏消息提示层 -->
+        <div class="game-message" id="game-message">
+            <div class="message-content">
+                <h2 class="message-title" id="message-title">游戏结束</h2>
+                <p class="message-text" id="message-text">再试一次吧！</p>
+                <button class="message-button" id="message-button">重新开始</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 引入JavaScript游戏逻辑文件 -->
+    <script src="game.js"></script>
+</body>
+</html>
