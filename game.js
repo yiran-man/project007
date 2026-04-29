@@ -180,17 +180,37 @@ class Game2048 {
      * @param {number} col 列
      */
     setTilePosition(element, row, col) {
-        // 计算位置百分比
-        const gap = 15; // 间距（像素）
-        const containerSize = this.tileContainer.offsetWidth;
-        const tileSize = (containerSize - gap * 5) / 4;
+        // 获取容器的实际尺寸
+        const containerWidth = this.tileContainer.offsetWidth;
+        const containerHeight = this.tileContainer.offsetHeight;
         
-        const left = gap + col * (tileSize + gap);
-        const top = gap + row * (tileSize + gap);
+        // 根据容器尺寸动态计算间距（与CSS响应式设计保持一致）
+        // 大屏幕：padding 15px, gap 15px
+        // 小屏幕：padding 10px, gap 10px
+        const isLargeScreen = containerWidth > 400;
+        const padding = isLargeScreen ? 15 : 10;
+        const gap = isLargeScreen ? 15 : 10;
         
-        // 设置位置
+        // 计算方块大小（与CSS中的calc逻辑一致）
+        // 大屏幕：calc((100% - 45px) / 4)  = 3个gap = 45px
+        // 小屏幕：calc((100% - 30px) / 4)  = 3个gap = 30px
+        const totalGap = gap * 3; // 4个方块有3个间距
+        const tileWidth = (containerWidth - padding * 2 - totalGap) / 4;
+        const tileHeight = (containerHeight - padding * 2 - totalGap) / 4;
+        
+        // 计算位置（考虑padding和gap）
+        const left = padding + col * (tileWidth + gap);
+        const top = padding + row * (tileHeight + gap);
+        
+        // 设置位置和尺寸
         element.style.left = `${left}px`;
         element.style.top = `${top}px`;
+        element.style.width = `${tileWidth}px`;
+        element.style.height = `${tileHeight}px`;
+        
+        // 根据方块大小调整字体大小
+        const fontSize = tileWidth * 0.55; // 字体大小为方块宽度的55%
+        element.style.fontSize = `${fontSize}px`;
     }
     
     /**
