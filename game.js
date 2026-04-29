@@ -140,6 +140,11 @@ class Game2048 {
         const tileElement = document.createElement('div');
         tileElement.classList.add('tile', `tile-${tile.value}`);
         
+        // 为超过8192的超大方块添加额外样式类
+        if (tile.value > 8192) {
+            tileElement.classList.add('tile-super');
+        }
+        
         // 设置方块位置
         this.setTilePosition(tileElement, tile.row, tile.col);
         
