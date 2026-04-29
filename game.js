@@ -182,12 +182,14 @@ class Game2048 {
     setTilePosition(element, row, col) {
         // 获取容器的实际尺寸
         const containerWidth = this.tileContainer.offsetWidth;
-        const containerHeight = this.tileContainer.offsetHeight;
         
-        // 根据CSS的响应式设计选择参数
-        // 大屏幕：padding 15px, gap 15px
-        // 小屏幕：padding 10px, gap 10px
-        const isLargeScreen = containerWidth > 400;
+        // 游戏是正方形的，高度等于宽度
+        const containerHeight = containerWidth;
+        
+        // 根据CSS的响应式设计选择参数（与CSS @media screen and (max-width: 520px) 一致）
+        // 大屏幕（> 520px）：padding 15px, gap 15px
+        // 小屏幕（<= 520px）：padding 10px, gap 10px
+        const isLargeScreen = containerWidth > 520;
         const padding = isLargeScreen ? 15 : 10;
         const gap = isLargeScreen ? 15 : 10;
         
@@ -196,23 +198,22 @@ class Game2048 {
         // 因为4个方块之间有3个间距
         const totalPadding = padding * 2;
         const totalGap = gap * 3;
-        const tileWidth = (containerWidth - totalPadding - totalGap) / 4;
-        const tileHeight = (containerHeight - totalPadding - totalGap) / 4;
+        const tileSize = (containerWidth - totalPadding - totalGap) / 4;
         
         // 计算位置
         // 公式：padding + col/row * (tileSize + gap)
-        const left = padding + col * (tileWidth + gap);
-        const top = padding + row * (tileHeight + gap);
+        const left = padding + col * (tileSize + gap);
+        const top = padding + row * (tileSize + gap);
         
         // 设置位置和尺寸
         element.style.left = `${left}px`;
         element.style.top = `${top}px`;
-        element.style.width = `${tileWidth}px`;
-        element.style.height = `${tileHeight}px`;
+        element.style.width = `${tileSize}px`;
+        element.style.height = `${tileSize}px`;
         
         // 动态调整字体大小
         const maxFontSize = isLargeScreen ? 55 : 35;
-        const fontSize = Math.min(tileWidth * 0.55, maxFontSize);
+        const fontSize = Math.min(tileSize * 0.55, maxFontSize);
         element.style.fontSize = `${fontSize}px`;
     }
     
